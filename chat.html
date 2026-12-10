@@ -198,12 +198,13 @@ const clock = (d = new Date()) => d.toLocaleTimeString([], { hour: '2-digit', mi
 /* ------------------------------------------------------------------ Personas and sample conversations
    All three people are sample records in the demo directory. */
 const PERSONAS = {
-  EMP: { id: 'EMP', name: 'Employee', sub: 'Shane Warren', email: 'shane.warren@kore.com' },
-  MGR: { id: 'MGR', name: 'Manager', sub: 'Jimmy Howard', email: 'jimmy.howard@kore.com' },
-  ADM: { id: 'ADM', name: 'IT admin', sub: 'Carlos Mendoza', email: 'carlos.mendoza@kore.com' },
+  EMP: { id: 'EMP', name: 'Employee', sub: 'Own requests' },
+  MGR: { id: 'MGR', name: 'Manager', sub: 'Approvals' },
+  ADM: { id: 'ADM', name: 'IT admin', sub: 'Ticket queue' },
 };
 let persona = PERSONAS[localStorage.getItem('it-persona')] || PERSONAS.EMP;
-const emailFor = (p) => p.email;
+const savedEmail = () => localStorage.getItem('it-email') || '';
+const emailFor = (p) => savedEmail();
 
 const SCENARIOS = [
   { id: 'slow', title: 'A slow laptop', summary: 'Sign in, report the problem, then approve the fixes.', only: 'EMP',
@@ -252,7 +253,9 @@ function renderPersona() {
     root.append(b);
   }
   const row = $('#emailrow'); row.innerHTML = '';
-  row.append(el('div', 'hint', `Sample person. The first line signs in as ${persona.email}.`));
+  const i = el('input'); i.type = 'email'; i.placeholder = 'Your work email'; i.value = savedEmail(); i.autocomplete = 'off';
+  i.addEventListener('input', () => { localStorage.setItem('it-email', i.value.trim()); renderScenarios(); });
+  row.append(i, el('div', 'hint', 'Type your work email. The first line of each sample signs in with it.'));
 }
 function renderScenarios() {
   const root = $('#scenarios'); const openId = root.querySelector('.sc.open')?.dataset.id ?? SCENARIOS.find((s) => s.only === persona.id).id; root.innerHTML = '';
@@ -401,6 +404,7 @@ function bindSdk() {
 function markSent() { document.querySelectorAll('.step').forEach((s) => { const t = s.querySelector('.say').textContent.slice(1, -1); s.classList.toggle('done', sentLines.has(t)); }); }
 
 async function sendLine(text, sc) {
+  if (/work email is\s*\./.test(text)) { $('#src-state').textContent = 'Enter your work email on the left first.'; $('#emailrow input')?.focus(); return; }
   activeScenario = sc; lastSent = text; sendAt = Date.now(); waitingSince = Date.now(); waitText = '';
   const w = widget(); const root = w?.shadowRoot;
   const input = root && root.querySelector('.input-field'), send = root && root.querySelector('.send-btn');
