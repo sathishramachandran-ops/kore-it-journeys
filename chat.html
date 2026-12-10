@@ -428,8 +428,7 @@ const EMBED_CSS = `
     --user-bubble: #191919 !important; --user-bubble-text: #fff !important;
     --assistant-bubble: #F8F6F1 !important; --assistant-bubble-text: #000 !important;
     --font: "Inter Tight", system-ui, sans-serif !important; }
-  .header-logo-fallback, .header-avatar { background: #191919 !important; color: #fff !important; font-size: 0 !important; }
-  .header-logo-fallback::after { content: "IT"; font-size: 12px; font-weight: 700; }
+  [class*="avatar"], [class*="logo"], .message-avatar, .bot-avatar, .message > img, .message-row > img { display: none !important; }
   .header-title { font-size: 0 !important; }
   .header-title::after { content: "IT Assistant"; font-size: 15px; font-weight: 600; }
   .header-btn { color: #747474 !important; }
