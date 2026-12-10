@@ -805,7 +805,7 @@ function taskCard(run, t) {
 
 /* ---------- Review drawer: everything the approver needs, then a decision with a required comment */
 let drawerTask = null; let drawerPick = null;
-function openDrawer(run, t) { drawerTask = { w: run.w, id: t.id }; drawerPick = null; renderDrawer(); }
+function openDrawer(run, t) { drawerTask = { w: run.w, id: t.id }; drawerPick = t.outcomes.length === 1 ? t.outcomes[0][0] : null; renderDrawer(); }
 function closeDrawer() { drawerTask = null; renderDrawer(); }
 function syncDrawer() {
   if (!drawerTask) return;
@@ -864,12 +864,13 @@ function renderDrawer() {
   const wrap = el('div', 'field'); wrap.append(el('label', null, 'Comment (required for every decision)'));
   const cm = el('textarea'); cm.placeholder = 'Say what you checked and why you decided this way.'; cm.style.minHeight = '84px'; wrap.append(cm);
   const useAi = pack.ai ? el('button', 'btn ghost small', 'Use the AI comment') : null; if (useAi) { useAi.type = 'button'; useAi.addEventListener('click', () => { cm.value = pack.ai.comment; if (!drawerPick) pick(pack.ai.decision); upd(); }); wrap.append(useAi); }
-  const err = el('div', 'err'); err.style.display = 'none';
+  const err = el('div', 'err'); err.style.display = 'none'; const need = el('div', 'hint');
   const submit = el('button', 'btn', 'Submit decision'); submit.type = 'button'; submit.disabled = true;
   const btns = {};
   function pick(id) { drawerPick = id; Object.entries(btns).forEach(([k, b]) => b.classList.toggle('on', k === id)); upd(); }
   function upd() {
     const ok = drawerPick && cm.value.trim().length >= 8; submit.disabled = !ok;
+    need.textContent = ok ? '' : (!drawerPick ? 'Pick a decision above to continue.' : 'Add a comment of at least 8 characters to continue.');
     const diff = pack.ai && drawerPick && drawerPick !== pack.ai.decision; warn.style.display = diff ? 'block' : 'none';
     if (diff) warn.textContent = `This differs from the AI recommendation (${pack.ai.label}). Say why in the comment.`;
   }
@@ -882,7 +883,7 @@ function renderDrawer() {
     const meta = pack.ai ? { ai: pack.ai.label, override: drawerPick !== pack.ai.decision } : null;
     drawerTask = null; renderDrawer(); answer(run, t.id, drawerPick, label, values, cm.value.trim(), meta);
   });
-  dec.append(el('label', 'lbl', 'Decision'), seg, warn, wrap, err, submit); body.append(dec);
+  dec.append(el('label', 'lbl', 'Decision'), seg, warn, wrap, err, submit, need); body.append(dec);
   upd();
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
